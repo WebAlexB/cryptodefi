@@ -1,0 +1,34 @@
+# ============================================
+# .htaccess rules: block Ahrefs / Semrush / MJ12bot with 403
+# Place these lines near the top of your site root .htaccess (BEFORE WordPress rules).
+# ============================================
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# --- Block by User-Agent (case-insensitive) ---
+# Ahrefs
+RewriteCond %{HTTP_USER_AGENT} (ahrefsbot|ahrefs) [NC,OR]
+# Semrush
+RewriteCond %{HTTP_USER_AGENT} (semrushbot|semrush) [NC,OR]
+# MJ12bot
+RewriteCond %{HTTP_USER_AGENT} (mj12bot) [NC]
+RewriteRule ^ - [F,L]
+</IfModule>
+
+# ============================================
+# Cloudflare: 3 настройки, чтобы не “спалить” реальный IP origin-сервера
+# ============================================
+
+# 1) DNS: включить проксирование (оранжевое облако / Proxied) для всех записей, которые обслуживают сайт
+#   (A/AAAA/CNAME для @ и www и любых поддоменов сайта). Не оставлять “DNS only” для домена/поддомена,
+#   который реально открывает сайт — иначе реальный IP можно найти напрямую.
+
+# 2) SSL/TLS: включить Authenticated Origin Pulls (SSL/TLS → Origin Server) и настроить на origin проверку
+#  клиентского сертификата Cloudflare. Тогда к серверу-источнику смогут подключаться только запросы,
+#  пришедшие через Cloudflare.
+
+# 3) Firewall на origin: закрыть прямой доступ к IP сервера:
+#  - разрешить входящие 80/443 ТОЛЬКО с IP-диапазонов Cloudflare (ufw/iptables/SG),
+#  - по желанию усилить: добавить секретный заголовок через Cloudflare (Transform Rules → add header)
+#   и на origin отклонять запросы без этого заголовка.

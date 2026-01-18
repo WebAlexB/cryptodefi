@@ -1,0 +1,1 @@
+/home/alex/site/Wordpress/tombstones/wp-content/plugins/query-monitor/wp-content/db.php
